@@ -1,0 +1,1102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --shell-x: clamp(1rem, 4vw, 2rem);
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Anchor targets land just under the floating bar, not behind it. */
+  scroll-padding-top: 6rem;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: #303030 #090909;
+}
+
+body {
+  @apply bg-canvas text-ink antialiased;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  /* Architectural hairline grid: quiet on every platform. */
+  background-image: linear-gradient(
+      to right,
+      rgba(245, 242, 237, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(245, 242, 237, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+[role="tab"],
+label,
+summary {
+  touch-action: manipulation;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+::selection {
+  background-color: #e53935;
+  color: #f5f2ed;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090909;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #303030;
+  border-radius: 999px;
+  border: 2px solid #090909;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #474747;
+}
+
+@layer components {
+  .section-shell {
+    @apply mx-auto w-full max-w-shell px-4 sm:px-6 lg:px-8;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 font-accent text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/50 sm:text-[11.5px];
+  }
+
+  /* One heading scale for every section, so the hierarchy never drifts:
+     28px on phones, 56px on wide screens, Poppins Bold. */
+  .section-heading {
+    @apply font-display font-bold text-ink;
+    font-size: clamp(1.75rem, 4vw, 3.5rem);
+    line-height: 1.07;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  /* The red phrase inside a heading: Manrope SemiBold, upright, nothing else. */
+  .heading-accent {
+    @apply font-accent font-semibold text-clay;
+    letter-spacing: -0.015em;
+  }
+
+  .eyebrow::before {
+    content: "";
+    @apply block h-px w-6 origin-left bg-ink/30;
+    transform: scaleX(var(--rule, 1));
+  }
+
+  /* Hairline light sweep across primary actions. */
+  .sheen {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .sheen::after {
+    content: "";
+    position: absolute;
+    inset: -40% -15%;
+    transform: translate3d(-130%, 0, 0) skewX(-9deg);
+    background: linear-gradient(
+      100deg,
+      transparent 38%,
+      rgba(255, 255, 255, 0.34) 50%,
+      transparent 62%
+    );
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .sheen:hover::after,
+  .sheen:focus-visible::after {
+    transform: translate3d(130%, 0, 0) skewX(-9deg);
+  }
+
+  .card-paper {
+    @apply rounded-[18px] border border-line bg-card shadow-card;
+  }
+
+  /* 16px on phones stops iOS Safari from zooming the viewport on focus. */
+  .field-text {
+    @apply text-[16px] leading-normal sm:text-[15px];
+  }
+
+  .field {
+    @apply field-text w-full rounded-lg border border-ink/[0.12] bg-paper px-4 py-3 text-ink outline-none transition-colors placeholder:text-ink/30 focus:border-cobalt focus:ring-2 focus:ring-cobalt/10;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Hero headline: sized against its own column so the three lines hold at
+     every breakpoint. The vw declaration is the fallback for browsers
+     without container query units. */
+  .hero-title {
+    font-size: clamp(2.25rem, 8.4vw, 4.75rem);
+    font-size: clamp(2.25rem, 9.2cqi, 4.75rem);
+  }
+
+  .meta-line {
+    @apply font-accent text-[10px] font-medium uppercase tracking-[0.22em] text-ink/40;
+  }
+
+  /* Copy that sits over the room backdrop: a soft dark halo keeps every line
+     readable while the image behind it stays visible. */
+  .room-copy {
+    text-shadow:
+      0 1px 2px rgba(9, 9, 9, 0.6),
+      0 10px 40px rgba(9, 9, 9, 0.55);
+  }
+
+  /* Buttons carry their own plate, so the halo only softens their label. */
+  .room-copy :is(a, button) {
+    text-shadow: none;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Horizontal rails should never hand the gesture to the page. */
+  .scroll-rail {
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: auto;
+  }
+
+  .mask-fade-x {
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 3%,
+      #000 97%,
+      transparent
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 3%,
+      #000 97%,
+      transparent
+    );
+  }
+
+  .text-outline {
+    -webkit-text-stroke: 1.2px rgba(245, 242, 237, 0.42);
+    color: transparent;
+  }
+
+  .text-outline-paper {
+    -webkit-text-stroke: 1px rgba(9, 9, 9, 0.35);
+    color: transparent;
+  }
+
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-dock {
+    bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
+    right: calc(1rem + env(safe-area-inset-right, 0px));
+  }
+
+  @media (min-width: 640px) {
+    .safe-dock {
+      bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      right: calc(1.5rem + env(safe-area-inset-right, 0px));
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Minimal glass                                                     */
+/* ---------------------------------------------------------------- */
+@layer components {
+  .glass-surface {
+    @apply bg-paper;
+  }
+
+  .glass-panel {
+    background-color: rgba(20, 20, 20, 0.72);
+    backdrop-filter: blur(18px) saturate(120%);
+    -webkit-backdrop-filter: blur(18px) saturate(120%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Decorative ticker band                                            */
+/* ---------------------------------------------------------------- */
+@keyframes ticker {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-ticker {
+  animation: ticker 46s linear infinite;
+}
+
+/* ---------------------------------------------------------------- */
+/* Hero cinema lens                                                 */
+/* ---------------------------------------------------------------- */
+/* Scroll writes one number, --iris (0 open → 1 closed). The blades read it
+   from CSS, so nine transforms update without a React render. */
+.camera-lens {
+  --iris-turn: calc(var(--iris, 0) * 10deg);
+  display: block;
+  overflow: visible;
+}
+
+.iris-blade {
+  transform-box: view-box;
+  /* Percentages resolve against the view box, so the pivot is the lens
+     centre at every rendered size. */
+  transform-origin: 50% 50%;
+  transform: rotate(calc(var(--blade-angle) + var(--iris-turn)))
+    translateX(calc(var(--iris, 0) * -184px));
+}
+
+/* ---------------------------------------------------------------- */
+/* Hero headline reveal                                              */
+/* ---------------------------------------------------------------- */
+@keyframes hero-line {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Transform-only, so the headline is painted (and measurable) on the first
+   frame instead of waiting out an opacity tween. */
+.hero-line {
+  animation: hero-line 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ---------------------------------------------------------------- */
+/* Panels, tabs and process motion                                   */
+/* ---------------------------------------------------------------- */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-panel-in {
+  animation: panel-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-rise-in {
+  animation: panel-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Production-kit frames lift out of the light table as a real object when the
+   pointer, a tap or the keyboard reaches them. Perspective lives on the frame's
+   own parent so the depth survives the scrolling rail. */
+.kit-card {
+  perspective: 900px;
+  perspective-origin: 50% 58%;
+}
+
+.kit-frame {
+  transform-origin: 50% 92%;
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 460ms ease,
+    background-color 460ms ease;
+  will-change: transform;
+}
+
+.kit-card.is-lifted {
+  z-index: 2;
+}
+
+.kit-card.is-lifted .kit-frame {
+  transform: translate3d(0, -9px, 50px) rotateX(10deg) scale(1.05);
+  border-color: rgb(245 242 237 / 0.32);
+  box-shadow:
+    0 26px 40px -24px rgb(0 0 0 / 0.85),
+    0 4px 10px -4px rgb(0 0 0 / 0.55);
+}
+
+  .kit-card:focus-visible .kit-frame {
+  border-color: rgb(229 57 53 / 0.55);
+}
+
+.kit-art {
+  transform-origin: 50% 62%;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kit-card.is-lifted .kit-art {
+  transform: scale(1.1);
+}
+
+@keyframes node-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.node-lit {
+  animation: node-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes beam-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+.beam-flow {
+  background-size: 200% 100%;
+  animation: beam-flow 5s linear infinite;
+}
+
+@keyframes beam-flow-y {
+  from {
+    background-position: 50% 0%;
+  }
+  to {
+    background-position: 50% 200%;
+  }
+}
+
+.beam-flow-y {
+  background-size: 100% 200%;
+  animation: beam-flow-y 5s linear infinite;
+}
+
+/* ---------------------------------------------------------------- */
+/* Media skeletons                                                   */
+/* A photo develops into place: a hairline grid, film perforations, a  */
+/* slow sheen and a red scanner stand in until the file arrives.      */
+/* ---------------------------------------------------------------- */
+@keyframes skeleton-sweep {
+  from {
+    background-position: 190% 0;
+  }
+  to {
+    background-position: -90% 0;
+  }
+}
+
+@keyframes skeleton-scan {
+  0% {
+    transform: translate3d(0, 4%, 0);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.9;
+  }
+  86% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, 96%, 0);
+    opacity: 0;
+  }
+}
+
+.media-skeleton-grid {
+  background-image: linear-gradient(
+      to right,
+      rgba(245, 242, 237, 0.05) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(245, 242, 237, 0.05) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.media-skeleton-sweep {
+  background-image: linear-gradient(
+    100deg,
+    transparent 40%,
+    rgba(245, 242, 237, 0.1) 50%,
+    transparent 60%
+  );
+  background-size: 220% 100%;
+  animation: skeleton-sweep 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.media-skeleton-perf {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(245, 242, 237, 0.16) 0 6px,
+    transparent 6px 17px
+  );
+  background-position: 0 7px;
+  opacity: 0.5;
+}
+
+.media-skeleton-scan {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(229, 57, 53, 0.85),
+    transparent
+  );
+  box-shadow: 0 0 14px rgba(229, 57, 53, 0.45);
+  animation: skeleton-scan 2.6s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------- */
+/* Premium glass, reflection and motion                              */
+/* ---------------------------------------------------------------- */
+:root {
+  --ease-cinema: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- Reel carousel ------------------------------------------------ */
+.reel-viewport {
+  --edge: clamp(30px, 5vw, 60px);
+  position: relative;
+  /* `clip` keeps the horizontal travel inside the rail and leaves the vertical
+     axis free. The padding gives a hovered card room for its 6px lift, its
+     1.025 scale and the mirror below, inside the box the side mask covers, so
+     no top edge, corner, border, shadow or reflection is cut. */
+  padding-block: 24px 78px;
+  overflow-x: clip;
+  overflow-y: visible;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 var(--edge),
+    #000 calc(100% - var(--edge)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 var(--edge),
+    #000 calc(100% - var(--edge)),
+    transparent 100%
+  );
+}
+
+.reel-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.reel-track {
+  display: flex;
+  width: max-content;
+  gap: 20px;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.reel-track:focus-visible {
+  outline: 2px solid rgb(229 57 53 / 0.35);
+  outline-offset: 6px;
+  border-radius: 18px;
+}
+
+.reel-set {
+  display: flex;
+  gap: 20px;
+}
+
+.reel-card {
+  position: relative;
+  z-index: 0;
+  width: 264px;
+  max-width: 72vw;
+  flex: 0 0 auto;
+}
+
+/* The hovered card rises above its neighbours instead of under them. */
+.reel-card:hover,
+.reel-card:focus-within {
+  z-index: 4;
+}
+
+.rail-in {
+  opacity: 0;
+  transform: translate3d(24px, 0, 0);
+  transition:
+    opacity 700ms var(--ease-cinema),
+    transform 800ms var(--ease-cinema);
+}
+
+.rail-in[data-in="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- Selected work choreography ------------------------------------ */
+/* A tab change fades the panel and lifts each card into place in order, so
+   twenty-three works read as a hand of frames being dealt instead of a wall
+   that blinks. Nothing here changes a height: the cards settle at the exact
+   box they already owned. */
+@keyframes work-panel-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes work-card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes work-media-settle {
+  from {
+    transform: scale(1.09);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.work-panel {
+  animation: work-panel-fade 240ms linear both;
+}
+
+/* Only the cards a visitor can see animate. A rail holds twenty cards, and
+   animating all of them made a phone paint twenty frames at once, which read as
+   lag. Six covers the widest screen the rail is shown on. */
+.work-panel .reel-set:not([aria-hidden="true"]) .reel-card:nth-child(-n + 6) {
+  animation: work-card-in 620ms var(--ease-cinema) both;
+  animation-delay: min(calc(var(--i, 0) * 45ms), 270ms);
+}
+
+/* The chip's frost is the one blur inside a card. It is kept off phones: Chrome
+   on Android re-blurs a card's backdrop on every frame the rail moves, and the
+   plate under the label is dense enough to read the same without it. */
+@media (min-width: 641px) {
+  .reel-chip {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+}
+
+/* `backwards` only: once the cover settles, the hover zoom owns the
+   transform again. */
+.work-panel .reel-set:not([aria-hidden="true"]) .reel-card:nth-child(-n + 6) .reel-media {
+  animation: work-media-settle 1100ms var(--ease-cinema) backwards;
+  animation-delay: min(calc(var(--i, 0) * 45ms), 270ms);
+}
+
+.work-tab {
+  transition:
+    color 300ms ease,
+    transform 380ms var(--ease-apple);
+}
+
+.work-tab:hover {
+  transform: translate3d(0, -1px, 0);
+}
+
+/* --- Glass card ---------------------------------------------------- */
+.glass-card {
+  position: relative;
+  display: block;
+  height: 100%;
+  isolation: isolate;
+  border-radius: 16px;
+  border: 1px solid rgb(245 242 237 / 0.1);
+  background: linear-gradient(
+      155deg,
+      rgb(255 255 255 / 0.06),
+      rgb(255 255 255 / 0) 34%
+    ),
+    linear-gradient(180deg, rgb(30 30 30 / 0.92), rgb(18 18 18 / 0.96));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 -1px 0 rgb(0 0 0 / 0.55),
+    0 18px 40px -30px rgb(0 0 0 / 0.9);
+  /* Frosted glass comes from backdrop-blur-md: the CSS build keeps that
+     utility's property pair, so the blur survives minification. */
+  perspective: 1000px;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 400ms var(--ease-apple),
+    border-color 400ms var(--ease-apple),
+    box-shadow 400ms var(--ease-apple);
+}
+
+/* Mirror: the top 38px of the inverted card at 10% opacity, then nothing.
+   Chrome accepts no `none` for -webkit-box-reflect, so the property lives here
+   instead of being switched off on phones: a phone never paints the second,
+   reflected copy of all fourteen cards in the rail. */
+@media (min-width: 641px) {
+  .glass-card {
+    -webkit-box-reflect: below 5px
+      linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0.1) 0,
+        rgb(0 0 0 / 0.1) 20px,
+        rgb(0 0 0 / 0) 38px
+      );
+  }
+}
+
+.glass-card-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px;
+  border-radius: inherit;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 400ms var(--ease-apple);
+}
+
+/* While the pointer is moving, the tilt tracks it closely. */
+.glass-card[data-live="true"] .glass-card-inner {
+  transition-duration: 140ms;
+}
+
+.glass-card-light {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 0%),
+    rgb(255 255 255 / 0.13),
+    rgb(229 57 53 / 0.06) 42%,
+    transparent 68%
+  );
+  mix-blend-mode: screen;
+  transition: opacity 400ms var(--ease-apple);
+}
+
+/* A single specular hairline along the top edge. */
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  height: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.55;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.38),
+    transparent
+  );
+}
+
+.glass-card:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px rgb(229 57 53 / 0.45),
+    0 0 0 6px rgb(9 9 9 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-card:hover {
+    transform: translate3d(0, -6px, 0) scale(1.025);
+    border-color: rgb(229 57 53 / 0.45);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 0 0 1px rgb(229 57 53 / 0.2),
+      0 22px 52px -32px rgb(0 0 0 / 0.92),
+      0 0 30px -14px rgb(229 57 53 / 0.5);
+  }
+
+  .glass-card:hover .glass-card-light {
+    opacity: 1;
+  }
+
+  .glass-card:hover .reel-arrow {
+    transform: translate3d(2px, -2px, 0);
+    border-color: rgb(229 57 53 / 0.55);
+    color: #e53935;
+  }
+
+  .glass-card:hover .reel-media {
+    transform: scale(1.03);
+    filter: brightness(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-card,
+  .glass-card-inner,
+  .glass-card-light {
+    transition-duration: 1ms;
+  }
+
+  .glass-card:hover {
+    transform: none;
+  }
+}
+
+/* --- Contact cards ------------------------------------------------- */
+.contact-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    118deg,
+    rgb(255 255 255 / 0.09),
+    rgb(255 255 255 / 0.02) 34%,
+    transparent 58%
+  );
+  transition: opacity 400ms var(--ease-cinema);
+}
+
+.contact-icon {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 -2px 5px rgb(0 0 0 / 0.24),
+    0 8px 18px -12px rgb(0 0 0 / 0.9);
+  transition: transform 400ms var(--ease-cinema);
+}
+
+.contact-arrow {
+  transition:
+    transform 400ms var(--ease-cinema),
+    color 400ms var(--ease-cinema);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-card:hover {
+    box-shadow:
+      0 0 0 1px rgb(229 57 53 / 0.16),
+      0 18px 36px -26px rgb(229 57 53 / 0.42),
+      inset 0 1px 0 rgb(255 255 255 / 0.07);
+  }
+
+  .contact-card:hover::after {
+    opacity: 1;
+  }
+
+  .contact-card:hover .contact-icon {
+    transform: scale(1.06);
+  }
+
+  .contact-card:hover .contact-arrow {
+    transform: translate3d(2px, -2px, 0);
+    color: #e53935;
+  }
+}
+
+/* Browsers without -webkit-box-reflect get a soft standing shadow instead. */
+@supports not (-webkit-box-reflect: below 1px) {
+  .glass-card::after {
+    content: "";
+    position: absolute;
+    inset-inline: 10px;
+    top: 100%;
+    height: 34px;
+    margin-top: 5px;
+    border-radius: 0 0 14px 14px;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgb(245 242 237 / 0.1),
+      transparent 82%
+    );
+    filter: blur(5px);
+  }
+}
+
+.reel-arrow {
+  transition:
+    transform 450ms var(--ease-cinema),
+    border-color 300ms ease,
+    color 300ms ease;
+}
+
+.reel-media {
+  transform-origin: 50% 50%;
+}
+
+/* --- Section and form motion --------------------------------------- */
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-fade {
+  animation: hero-fade-up 820ms var(--ease-cinema) both;
+}
+
+@keyframes hero-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-panel {
+  animation: hero-panel-in 940ms var(--ease-cinema) both;
+}
+
+@keyframes panel-in-x {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.panel-in-x {
+  animation: panel-in-x 500ms var(--ease-cinema) both;
+}
+
+@keyframes kit-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.gear-in .kit-card {
+  animation: kit-in 680ms var(--ease-cinema) both;
+  animation-delay: calc(var(--kit-index, 0) * 90ms);
+}
+
+@keyframes field-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.form-in .form-field {
+  animation: field-in 560ms var(--ease-cinema) both;
+  animation-delay: calc(var(--field-index, 0) * 66ms);
+}
+
+.testimonial-card {
+  transition:
+    border-color 450ms var(--ease-cinema),
+    box-shadow 450ms var(--ease-cinema),
+    transform 450ms var(--ease-cinema);
+}
+
+.testimonial-card:hover {
+  border-color: rgb(245 242 237 / 0.22);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(229 57 53 / 0.16),
+    0 30px 60px -40px rgb(229 57 53 / 0.3);
+}
+
+/* Phones: no blur, no mirror, no 3D layer. Each of these is a per-card cost
+   that a phone pays 40 times on every animation frame (the rail holds each
+   card twice, for the seamless loop), and Android browsers show that cost as
+   a stuttering Selected work section. The card keeps its exact size, its
+   border and its shadow, so nothing moves or looks smaller. */
+@media (max-width: 640px) {
+  .glass-card {
+    perspective: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .glass-card-inner {
+    transform-style: flat;
+  }
+
+  /* The cover arrives with its card instead of zooming on its own, so a phone
+     rasterises one transform per visible card, not two nested ones. */
+  .work-panel
+    .reel-set:not([aria-hidden="true"])
+    .reel-card:nth-child(-n + 6)
+    .reel-media {
+    animation: none;
+  }
+
+  /* The loading plate holds still: no sweep, no scan. Off-screen cards in the
+     rail kept these running, so a phone paid for them on every frame. */
+  .media-skeleton-sweep,
+  .media-skeleton-scan {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .glass-card {
+    perspective: none;
+  }
+
+  /* The cursor light is a blend layer; no pointer means no light. */
+  .glass-card-light {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .glass-card-inner {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Platform preferences                                              */
+/* ---------------------------------------------------------------- */
+@media (max-width: 639px) {
+  /* Keeps iOS from zooming on focus even if a utility is missed. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel {
+    background-color: #141414;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .eyebrow,
+  .meta-line {
+    color: #f5f2ed;
+  }
+
+  .glass-panel {
+    background-color: #141414;
+    border-color: #f5f2ed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* The kit frame still gains contrast and shadow, but never travels. */
+  .kit-card.is-lifted .kit-frame,
+  .kit-card.is-lifted .kit-art {
+    transform: none;
+  }
+
+  /* The skeleton holds still: its plate and label remain, nothing sweeps. */
+  .media-skeleton-sweep,
+  .media-skeleton-scan {
+    animation: none !important;
+    opacity: 0.4;
+  }
+
+  /* Every entrance settles at its final state instead of animating there. */
+  .rail-in,
+  .work-panel,
+  .work-panel .reel-card,
+  .work-panel .reel-card .reel-media,
+  .work-tab,
+  .hero-fade,
+  .hero-panel,
+  .panel-in-x,
+  .gear-in .kit-card,
+  .form-in .form-field {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .glass-card-light {
+    display: none;
+  }
+}

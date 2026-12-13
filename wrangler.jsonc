@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "red-room-picture",
+  "main": ".open-next/worker.js",
+  // Newest date this Wrangler release's local runtime supports; raise it when
+  // Wrangler is upgraded.
+  "compatibility_date": "2026-10-13",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // The live domain. A custom domain needs its zone (redroompicture.com) added
+  // to the same Cloudflare account first, so add the site in the dashboard
+  // (Websites -> Add a site), then deploy. Wrangler then attaches the DNS
+  // records and the certificate by itself. HTTPS is forced: plain http
+  // requests are upgraded by the worker.
+  "routes": [
+    { "pattern": "redroompicture.com", "custom_domain": true },
+    { "pattern": "www.redroompicture.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // No service bindings: the site has no ISR or on-demand revalidation, so it
+  // does not need the WORKER_SELF_REFERENCE binding. Leaving it out also means
+  // the very first deploy cannot fail on a service that does not exist yet.
+  "observability": {
+    "enabled": true
+  }
+  // NEXT_PUBLIC_SITE_URL is not set here on purpose. The code already defaults
+  // to https://redroompicture.com (lib/seo.ts), so a plain `npm run cf:deploy`
+  // publishes the live domain. Set the variable only to point a preview deploy
+  // at another origin.
+}
